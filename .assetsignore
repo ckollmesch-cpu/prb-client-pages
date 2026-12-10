@@ -1,0 +1,7 @@
+# Files Cloudflare must never publish from this folder (10 Dec 2026):
+# the version history, the local tool cache and the settings files.
+.git
+.wrangler
+.gitignore
+.assetsignore
+wrangler.jsonc
