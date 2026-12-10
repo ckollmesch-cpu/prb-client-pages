@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Client Onboarding Form — Princess Realty Belize</title>
+<title>Client Onboarding Form — PRB Realty Belize</title>
 <style>
   :root { --navy: #0e1a3a; --coral: #c85a1f; --paper: #f6f4f1; --line: #e6e1db; --ink: #1b2436; --soft: #5a6675; }
   * { box-sizing: border-box; }
@@ -41,13 +41,13 @@
 </head>
 <body>
 <header>
-  <img src="prb-logo.png" alt="Princess Realty Belize">
+  <img src="prb-logo.png" alt="PRB Realty Belize">
   <div class="tag">Client Onboarding Form</div>
 </header>
 <main id="app">
   <div id="bad-link" class="card hidden">
-    <h2>This link is incomplete</h2>
-    <p class="intro">Please ask your Princess Realty Belize agent to send you the form link again.</p>
+    <h2>Your form could not be opened</h2>
+    <p class="intro">Please ask your PRB Realty Belize agent to send you the form link again.</p>
   </div>
 
   <form id="form" novalidate>
@@ -149,7 +149,7 @@
   <div id="done" class="hidden">
     <div class="card">
       <h2>Thank you</h2>
-      <p class="ok">Your form has been received by Princess Realty Belize. Your agent will contact you about the next step.</p>
+      <p class="ok">Your form has been received by PRB Realty Belize. Your agent will contact you about the next step.</p>
       <p class="intro" id="done-id" style="margin-top:12px"></p>
       <button class="print" onclick="window.print()">Print my copy</button>
     </div>
@@ -340,11 +340,16 @@ async function onSubmit(event) {
         version: DECLARATION_VERSION,
       },
     };
+    // createdAt + updatedAt exactly as the agent apps' own form writes them:
+    // the apps sort and sync by these two dates, and a KYC without them broke
+    // the agent's Client Intake page and blocked her sync (fixed 10 Dec 2026).
     const submission = {
       id: id,
       agentUserId: agentUserId,
       status: "pending",
       ...data,
+      createdAt: now,
+      updatedAt: now,
     };
     const row = {
       id: submission.id,
