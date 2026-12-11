@@ -29,7 +29,18 @@
   .yesno { display: flex; gap: 14px; margin-top: 6px; }
   .yesno label { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13.5px; color: var(--ink); }
   .note { font-size: 12px; color: var(--soft); margin-top: 4px; }
-  .decl { background: #fbfaf8; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font-size: 12.5px; color: var(--soft); max-height: 130px; overflow: auto; margin-top: 8px; }
+  .decl { background: #fbfaf8; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font-size: 13px; color: var(--ink); margin-top: 8px; }
+  .subtitle { font-size: 17px; font-weight: 700; color: var(--navy); margin: 0 0 6px; }
+  h3 { font-size: 14px; color: var(--navy); margin: 18px 0 6px; }
+  .hint { display: block; font-size: 12px; font-weight: 400; font-style: italic; color: var(--soft); margin: 2px 0 4px; }
+  .info { background: #fdf6f2; border: 1px solid #f0c9b5; border-radius: 8px; padding: 12px 14px; font-size: 13px; color: var(--ink); margin-top: 12px; }
+  .warn { border: 1px solid var(--coral); color: var(--coral); border-radius: 8px; padding: 12px 14px; font-size: 12.5px; text-align: center; margin-top: 16px; }
+  .checklist { list-style: none; padding: 0; margin: 8px 0; font-size: 13px; }
+  .checklist li { margin: 6px 0; padding-left: 22px; text-indent: -22px; }
+  .checklist li::before { content: "\2610"; display: inline-block; width: 22px; text-indent: 0; color: var(--soft); }
+  .plain { margin: 8px 0; padding-left: 22px; font-size: 13px; }
+  .plain li { margin: 4px 0; }
+  .question { font-size: 13.5px; font-weight: 700; color: var(--ink); margin: 14px 0 4px; }
   .hidden { display: none; }
   button.submit { display: block; width: 100%; margin: 22px 0 0; padding: 14px; background: var(--coral); color: #fff; border: 0; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; }
   button.submit:disabled { background: #c9b6a5; cursor: wait; }
@@ -51,8 +62,13 @@
   </div>
 
   <form id="form" novalidate>
-    <h1>Client Onboarding Form</h1>
-    <p class="intro">A separate copy of this form must be completed by each individual participating in the transaction as a purchaser, transferee or provider of funds. Where the purchaser or provider is a company, each director and shareholder completes their own copy.</p>
+    <!-- Every heading, label and paragraph below is Geneviève's printable
+         "Client Onboarding Form" word for word (Caroline, 11 Dec 2026: the
+         online form must match the PDF; the PDF itself is never changed here).
+         Kept on top of the PDF: ID type & number (FIU report, 2 Nov 2026), the
+         company-or-trust tick, the file uploads and the automatic date. -->
+    <h1>CLIENT ONBOARDING FORM</h1>
+    <p class="subtitle">PRB Realty Belize</p>
 
     <div class="card">
       <h2>Client role</h2>
@@ -63,83 +79,148 @@
         <label><input type="checkbox" value="landlord"> Landlord</label>
         <label><input type="checkbox" value="providerOfFunds"> Provider of funds</label>
       </div>
+      <p class="info">A separate copy of this form must be completed by each individual participating in the transaction as a purchaser, transferee, or provider of funds. Where the purchaser or registered owner is a company, this form must be completed by ALL Directors and ALL Shareholders of the company. Each individual must provide their own respective identification and supporting documentation as requested in this form.</p>
     </div>
 
     <div class="card">
-      <h2>1 · Client details</h2>
-      <label>Full name * <input type="text" id="fullName" autocomplete="name"></label>
+      <h2>Section 1 — Client Details</h2>
+      <label>Client's Full Name (Individual) * <input type="text" id="fullName" autocomplete="name"></label>
       <div class="row">
-        <div><label>Date of birth * <input type="date" id="dateOfBirth"></label></div>
+        <div><label>Date of Birth * <input type="date" id="dateOfBirth"></label></div>
         <div><label>Nationality * <input type="text" id="nationality"></label></div>
       </div>
-      <label>Primary residence address * <input type="text" id="address" autocomplete="street-address"></label>
+      <label>Current Primary Residence — Address * <input type="text" id="address" autocomplete="street-address"></label>
       <div class="row">
-        <div><label>Phone number * <input type="tel" id="phone" autocomplete="tel"></label></div>
-        <div><label>Email address * <input type="email" id="email" autocomplete="email"></label></div>
+        <div><label>Phone Number (Home / Cell) * <input type="tel" id="phone" autocomplete="tel"></label></div>
+        <div><label>Email Address * <input type="email" id="email" autocomplete="email"></label></div>
       </div>
-      <div class="row">
-        <div><label>Occupation * <input type="text" id="occupation"></label></div>
-        <div><label>Employer / company name * <input type="text" id="employer"></label></div>
-      </div>
-      <div class="yesno"><label><input type="checkbox" id="isCompanyOrTrust"> This client is a company or trust</label></div>
+      <label>Occupation * <span class="hint">If retired, list your occupation prior to retirement</span><input type="text" id="occupation"></label>
+      <label>Employer / Company Name * <span class="hint">If retired, list your employer prior to retirement</span><input type="text" id="employer"></label>
+      <div class="yesno" style="margin-top:14px"><label><input type="checkbox" id="isCompanyOrTrust"> The seller, purchaser, tenant, or landlord is a company, corporation, or trust</label></div>
+
+      <h3>Required Identification &amp; Supporting Documents</h3>
       <div class="row">
         <div>
-          <label>ID type * <select id="idType"><option value="">Choose…</option><option value="Passport">Passport</option><option value="Belize Social Security Card">Belize Social Security Card</option></select></label>
+          <label>ID Type * <select id="idType"><option value="">Select…</option><option value="Passport">Passport</option><option value="Belize Social Security Card">Belize Social Security Card</option></select></label>
         </div>
-        <div><label>ID number * <input type="text" id="idNumber"></label></div>
+        <div><label>ID Number * <span class="hint">As printed on the document you attach below</span><input type="text" id="idNumber"></label></div>
       </div>
-      <label>Are you a politically exposed person (PEP)? *</label>
+      <ul class="checklist">
+        <li>A clear scanned copy of a valid passport or Belize Social Security card showing both your photograph and signature.</li>
+        <li>A clear scanned copy of a recent utility bill or bank statement — dated within the last three months, in your name — showing the primary residence address stated above.</li>
+      </ul>
+      <p class="small" style="margin:10px 0 0">Where the seller, purchaser, tenant, or landlord is a company, corporation, or trust, also provide:</p>
+      <ul class="checklist">
+        <li>A Certificate of Good Standing for the current calendar year.</li>
+        <li>A Detailed Extract of Company for the current calendar year.</li>
+        <li>A clear scanned copy of the valid passport or Belize Social Security card of ALL Directors and Shareholders, showing both their photograph and signature.</li>
+      </ul>
+      <label>Attach files <span class="hint">PDF, JPG or PNG — up to 10 MB each</span><input type="file" id="docsId" multiple accept=".pdf,image/jpeg,image/png"></label>
+      <div id="docsId-list" class="small"></div>
+    </div>
+
+    <div class="card">
+      <h2>Are you, or have you ever been, related to or associated with a politically exposed person (PEP)? *</h2>
+      <p class="info" style="margin-top:0">A politically exposed person (PEP) is anyone who holds, or has previously held, a prominent public position — in Belize or in any other country — such as a head of state or government, government minister, senior politician, senior government or judicial official, senior military officer, senior executive of a state-owned company or bank, or a senior political party official. It also includes the immediate family members and close business or personal associates of any such person.</p>
       <div class="yesno">
-        <label><input type="radio" name="pep" value="no"> No</label>
         <label><input type="radio" name="pep" value="yes"> Yes</label>
+        <label><input type="radio" name="pep" value="no"> No</label>
       </div>
       <div id="pep-details" class="hidden">
-        <label>PEP details * <textarea id="pepDetails" rows="2"></textarea></label>
+        <label>If yes, please provide details here: * <textarea id="pepDetails" rows="3"></textarea></label>
       </div>
     </div>
 
     <div class="card hidden" id="selling">
-      <h2>2 · Selling or leasing</h2>
-      <label>Name(s) the proceeds will be paid to (write N/A if none) * <input type="text" id="sellerProceedsName"></label>
-      <label>Relationship of the proceeds recipient (write N/A if none) * <input type="text" id="sellerProceedsRelationship"></label>
-      <label>How did you acquire the property? * <input type="text" id="sellerHowAcquired"></label>
-      <label>Location of the original title * <input type="text" id="sellerTitleLocation"></label>
+      <h2>Section 2 — For Persons Selling or Leasing Property</h2>
+      <p class="small" style="margin:0">If the proceeds will be paid to anyone other than yourself, indicate to whom:</p>
+      <span class="hint">If a question does not apply, write 'N/A'.</span>
+      <div class="row">
+        <div><label>Name(s) * <input type="text" id="sellerProceedsName"></label></div>
+        <div><label>Relationship * <input type="text" id="sellerProceedsRelationship"></label></div>
+      </div>
+      <label>Describe how you acquired the property or properties being sold * <textarea id="sellerHowAcquired" rows="2"></textarea></label>
+      <label>Location of the Original Title (hard copy) * <span class="hint">State whether it is held by the owner (and where), lost, not held, or charged to a bank (which bank).</span><input type="text" id="sellerTitleLocation"></label>
+      <p class="small" style="margin:14px 0 0">For each property being sold or leased, please provide:</p>
+      <ul class="checklist">
+        <li>A clear scanned copy of the original title document for each individual parcel of land for the property being sold (Land Certificate, Deed of Conveyance, Transfer Certificate of Title, Fiat Grant, etc.).</li>
+        <li>A clear scanned copy of the official plan or authenticated survey for each parcel.</li>
+        <li>The latest tax statement for each individual parcel of land for the property being sold.</li>
+      </ul>
+      <label>Attach files <span class="hint">PDF, JPG or PNG — up to 10 MB each</span><input type="file" id="docsProperty" multiple accept=".pdf,image/jpeg,image/png"></label>
+      <div id="docsProperty-list" class="small"></div>
     </div>
 
     <div class="card hidden" id="buying">
-      <h2>3 · Purchasing or renting</h2>
-      <label>Name(s) to appear on the title / lease * <input type="text" id="buyerTitleOrLeaseNames"></label>
-      <label>Will the funds come directly from you as the buyer? *</label>
+      <h2>Section 3 — For Persons Purchasing or Renting Property</h2>
+      <label>Name(s) to appear on the official title or lease once the property is purchased, transferred, or leased * <input type="text" id="buyerTitleOrLeaseNames"></label>
+      <p class="question">Will the funds for the purchase come directly from you as the buyer? *</p>
       <div class="yesno">
         <label><input type="radio" name="buyerFunds" value="yes" data-v="buyer"> Yes</label>
         <label><input type="radio" name="buyerFunds" value="no" data-v="buyer"> No</label>
       </div>
       <div id="buyer-funds-others" class="hidden">
-        <label>Name(s) of who is paying the funds * <input type="text" id="buyerFundsFromOthersName"></label>
-        <label>Relationship of who is paying the funds * <input type="text" id="buyerFundsFromOthersRelationship"></label>
+        <p class="small" style="margin:14px 0 0">If the funds will be paid by anyone other than yourself, indicate to whom:</p>
+        <div class="row">
+          <div><label>Name(s) * <input type="text" id="buyerFundsFromOthersName"></label></div>
+          <div><label>Relationship * <input type="text" id="buyerFundsFromOthersRelationship"></label></div>
+        </div>
       </div>
     </div>
 
     <div class="card hidden" id="funds">
-      <h2>4 · Declaration — source of funds</h2>
-      <label>Name of the bank the funds are sent from * <input type="text" id="fundsBankName"></label>
-      <label>Currency &amp; amount * <input type="text" id="fundsCurrencyAndAmount"></label>
-      <label>Source of the funds * <input type="text" id="fundsSourceDescription"></label>
+      <h2>Section 4 — Declaration Source of Funds</h2>
+      <label>Name of Bank the Funds Are Sent From * <input type="text" id="fundsBankName"></label>
+      <label>Currency &amp; Amount * <input type="text" id="fundsCurrencyAndAmount"></label>
+      <label>Source of Funds * <span class="hint">Please describe the source of the funds that will be used to complete this transaction (e.g. salary/employment income, business income, savings, bank financing, inheritance, proceeds from the sale of property or investments, gifts, lottery or gaming winnings, etc.). Please also provide appropriate supporting documentation to verify the source of funds.</span><textarea id="fundsSourceDescription" rows="3"></textarea></label>
+      <label>Attach files <span class="hint">PDF, JPG or PNG — up to 10 MB each</span><input type="file" id="docsFunds" multiple accept=".pdf,image/jpeg,image/png"></label>
+      <div id="docsFunds-list" class="small"></div>
+      <p class="warn">COMPLIANCE REGULATIONS (REQUIRE THAT WE VERIFY THE SOURCE OF FUNDS BEFORE ACCEPTING DEPOSITS/WIRES AND SUCH INFORMATION SHOULD BE MADE AVAILABLE TO THE SUPERVISORY AUTHORITY BY LAW.)</p>
     </div>
 
     <div class="card">
-      <h2>5 · Declaration</h2>
+      <h2>Section 5 — Declaration</h2>
       <div class="decl" id="declaration-text"></div>
-      <label>Your printed name * <input type="text" id="declarationPrintName"></label>
-      <label>Your signature (type your name) * <input type="text" id="declarationSignature"></label>
-      <label>Date (DD / MM / YYYY) * <input type="text" id="declarationDate" placeholder="11 / 11 / 2026"></label>
+      <label>Print Name * <input type="text" id="declarationPrintName"></label>
+      <label>Signature * <span class="hint">Type your full name — typing it here is your signature.</span><input type="text" id="declarationSignature"></label>
+      <label>Date (DD / MM / YYYY) * <input type="text" id="declarationDate" placeholder="DD / MM / YYYY"></label>
     </div>
 
     <div class="card">
-      <h2>Documents (optional)</h2>
-      <p class="intro">Identification and proof of address — PDF, JPG or PNG, up to 10&nbsp;MB each.</p>
-      <label>Add a document <input type="file" id="documents" multiple accept=".pdf,image/jpeg,image/png"></label>
-      <div id="doc-list" class="small"></div>
+      <h2>HOW TO COMPLETE THE CLIENT ONBOARDING FORM?</h2>
+      <p class="small" style="margin:0">Basic instructions and completion checklist</p>
+      <p style="font-size:13px">Complete one separate copy for each individual participating in the transaction as a purchaser, transferee, or provider of funds. Complete only the sections that apply to your role, and provide all requested supporting documents.</p>
+      <h3>1. Basic Instructions</h3>
+      <ol class="plain">
+        <li>Use one form for one individual.</li>
+        <li>Complete the form in clear block letters or type the information where possible.</li>
+        <li>Answer every question that applies to you.</li>
+        <li>If a question does not apply, write 'N/A'.</li>
+        <li>Do not leave required questions blank.</li>
+        <li>Select the applicable client role and answer the buyer, seller, leasing, or renting questions that apply.</li>
+        <li>Provide truthful and complete information.</li>
+        <li>Attach clear, current supporting documents.</li>
+        <li>If you need more space, attach an additional signed page and identify the related section.</li>
+      </ol>
+      <h3>2. Completion Checklist</h3>
+      <ul class="checklist">
+        <li>Confirm the form is being completed for the correct individual.</li>
+        <li>Enter the client's full name, date of birth, nationality, address, phone number, email, occupation, and employer details.</li>
+        <li>Select the applicable client role: Buyer, Seller, Tenant, Landlord, Transferee, or Provider of funds.</li>
+        <li>Review the identification and address-document requirements.</li>
+        <li>Attach a valid passport or Belize Social Security card showing photograph and signature.</li>
+        <li>Attach a utility bill or bank statement dated within the last three months showing the stated primary residence.</li>
+        <li>If applicable, attach company, corporation, or trust documents and identification for all Directors and Shareholders.</li>
+        <li>Answer the politically exposed person question and provide details if the answer is Yes.</li>
+        <li>Sellers or landlords: complete the property, proceeds, title, survey, and tax-statement information.</li>
+        <li>Buyers or tenants: complete the title or lease name and third-party funding information.</li>
+        <li>Complete the source-of-funds section and attach supporting evidence.</li>
+        <li>Read the declaration carefully.</li>
+        <li>Print your name, sign, and enter the date as DD / MM / YYYY.</li>
+        <li>Review the entire form and confirm that all applicable documents are attached before submitting it.</li>
+      </ul>
+      <p class="info">Important: A separate form is required for every individual participating in the transaction. Companies, corporations, and trusts require additional documents as stated in the form.</p>
+      <p class="small">Keep a copy of the completed form and all submitted supporting documents for your records.</p>
     </div>
 
     <button type="submit" class="submit" id="submit-btn">I have answered truthfully — send my form</button>
@@ -161,8 +242,19 @@
 const REF = "zpbwxnzryxugtsvggeys";
 const SUPABASE_URL = "https://" + REF + ".supabase.co";
 const ANON_KEY = "sb_publishable_NkrbXqJuUaoJ6-Op3JRhDQ_IPpD19cv";
-const DECLARATION_VERSION = "prb-onboarding-section5-2026-10b";
-const DECLARATION_TEXT = "I, hereby Declare that none of my assets, net worth, income or activities relate in any manner to illegal activities, money laundering, illegal drugs, or any activity that I know to be illegal in my country of citizenship, residence or domicile. I do not intend to hinder, delay or defraud any party or engage in any illegal conduct in relation to this real estate transaction in Belize. I hereby expressly, specifically and unqualifiedly agree to wholly hold harmless and indemnity PRB Realty, its shareholders, officers, directors, employees, and agents from any liabilities arising out of any lawful actions taken by them be in reliance upon any fact of statement contained in this declaration which may hereafter prove to be untrue or materially inaccurate.";
+// Word for word from Geneviève's form as printed since 11 Dec 2026 ("PRB Realty
+// Belize"); its spelling is hers and is kept. A new version label, because each
+// answer stores the words its client signed — older answers keep "…-2026-10b".
+const DECLARATION_VERSION = "prb-onboarding-section5-2026-12a";
+const DECLARATION_TEXT = "I, hereby Declare that none of my assets, net worth, income or activities relate in any manner to illegal activities, money laundering, illegal drugs, or any activity that I know to be illegal in my country of citizenship, residence or domicile. I do not intend to hinder, delay or defraud any party or engage in any illegal conduct in relation to this real estate transaction in Belize. I hereby expressly, specifically and unqualifiedly agree to wholly hold harmless and indemnity PRB Realty Belize, its shareholders, officers, directors, employees, and agents from any liabilities arising out of any lawful actions taken by them be in reliance upon any fact of statement contained in this declaration which may hereafter prove to be untrue or materially inaccurate.";
+
+// The three places the form asks for documents, with the same labels the agent
+// apps' own form uses. A section the client's roles do not open sends nothing.
+const UPLOADS = [
+  { input: "docsId", label: "Identification & proof of address", section: null },
+  { input: "docsProperty", label: "Property title, survey & tax documents", section: "selling" },
+  { input: "docsFunds", label: "Source of funds documentation", section: "funds" },
+];
 
 function $(id) { return document.getElementById(id); }
 function val(id) { const el = $(id); return el ? el.value : ""; }
@@ -189,9 +281,11 @@ if (!agentUserId) {
   document.querySelectorAll('input[name="buyerFunds"]').forEach(function (el) {
     el.addEventListener("change", function () { $("buyer-funds-others").classList.toggle("hidden", el.value !== "no"); });
   });
-  $("documents").addEventListener("change", function () {
-    const names = Array.from(this.files || []).map(function (f) { return f.name; }).join(", ");
-    $("doc-list").textContent = names ? "Ready to send: " + names : "";
+  UPLOADS.forEach(function (spot) {
+    $(spot.input).addEventListener("change", function () {
+      const names = Array.from(this.files || []).map(function (f) { return f.name; }).join(", ");
+      $(spot.input + "-list").textContent = names ? "Ready to send: " + names : "";
+    });
   });
   $("declaration-text").textContent = DECLARATION_TEXT;
   $("form").addEventListener("submit", onSubmit);
@@ -239,7 +333,7 @@ function missingFields() {
   need(val("idType"), "your ID type (passport or Belize Social Security card)");
   need(val("idNumber"), "your ID number");
   const pep = document.querySelector('input[name="pep"]:checked');
-  if (!pep) missing.push("whether you are a politically exposed person (PEP)");
+  if (!pep) missing.push("whether you are, or have ever been, related to or associated with a politically exposed person (PEP)");
   else if (pep.value === "yes") need(val("pepDetails"), "the PEP details");
   if (selling) {
     need(val("sellerProceedsName"), "the name(s) the proceeds will be paid to — write N/A if none");
@@ -370,8 +464,13 @@ async function onSubmit(event) {
       throw new Error("The form could not be sent (server answer " + insertResponse.status + "). " + err.slice(0, 200));
     }
 
-    const files = Array.from($("documents").files || []);
-    for (const file of files) {
+    const uploads = [];
+    UPLOADS.forEach(function (spot) {
+      if (spot.section && $(spot.section).classList.contains("hidden")) return;
+      Array.from($(spot.input).files || []).forEach(function (file) { uploads.push({ file: file, label: spot.label }); });
+    });
+    for (const item of uploads) {
+      const file = item.file;
       if (file.size > 10 * 1024 * 1024) continue;
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100);
       const docId = crypto.randomUUID();
@@ -391,7 +490,7 @@ async function onSubmit(event) {
         id: docId,
         agentUserId: agentUserId,
         intakeSubmissionId: id,
-        label: "Identification & proof of address",
+        label: item.label,
         fileName: file.name,
         contentType: file.type,
         sizeBytes: file.size,
