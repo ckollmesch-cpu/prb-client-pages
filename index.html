@@ -8,9 +8,11 @@
   :root { --navy: #0e1a3a; --coral: #c85a1f; --paper: #f6f4f1; --line: #e6e1db; --ink: #1b2436; --soft: #5a6675; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Segoe UI", Arial, sans-serif; line-height: 1.55; }
-  header { background: var(--navy); color: #fff; padding: 18px 20px; }
-  header img { height: 40px; display: block; }
-  header .tag { color: var(--coral); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; margin-top: 6px; }
+  header { background: #fff; color: var(--ink); padding: 24px 28px 22px; border-bottom: 3px solid var(--coral);
+           display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 22px 40px; }
+  header img { height: 32px; width: auto; max-width: 100%; display: block; }
+  header .tag { color: var(--coral); font-size: clamp(16px, 3.6vw, 21px); letter-spacing: .12em; text-transform: uppercase; font-weight: 700; line-height: 1.2; padding: 4px 0; }
+  @media (max-width: 600px) { header { justify-content: center; } header .tag { flex-basis: 100%; text-align: center; } }
   main { max-width: 720px; margin: 0 auto; padding: 20px 16px 60px; }
   h1 { font-size: 24px; color: var(--navy); margin: 10px 0 4px; }
   .intro { color: var(--soft); font-size: 13.5px; margin-bottom: 8px; }
@@ -52,7 +54,7 @@
 </head>
 <body>
 <header>
-  <img src="prb-logo.png" alt="PRB Realty Belize">
+  <img src="prb-logo-horizontal.png" alt="PRB Realty Belize">
   <div class="tag">Client Onboarding Form</div>
 </header>
 <main id="app">
@@ -67,8 +69,6 @@
          online form must match the PDF; the PDF itself is never changed here).
          Kept on top of the PDF: ID type & number (FIU report, 2 Nov 2026), the
          company-or-trust tick, the file uploads and the automatic date. -->
-    <h1>CLIENT ONBOARDING FORM</h1>
-    <p class="subtitle">PRB Realty Belize</p>
 
     <div class="card">
       <h2>Client role</h2>
