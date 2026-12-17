@@ -2,6 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+// Old client door: send every link to the same page on the PRB address.
+if (location.hostname.toLowerCase() === "clients.princess-realty-belize.com") {
+  location.replace("https://clients.prb-realty-belize.com" + location.pathname + location.search + location.hash);
+}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Client Onboarding Form — PRB Realty Belize</title>
 <style>

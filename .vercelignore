@@ -1,0 +1,7 @@
+# Files Vercel must never publish from this folder: local tool cache and settings files.
+.git
+.wrangler
+.gitignore
+.assetsignore
+.vercelignore
+wrangler.jsonc
