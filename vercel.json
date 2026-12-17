@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/kyc/:id", "destination": "/index.html" }
+  ]
+}
