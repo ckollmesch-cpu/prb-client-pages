@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exclusive Listing Agreement — PRB Realty Belize</title>
+<style>
+  :root { --navy: #0e1a3a; --coral: #c85a1f; --paper: #f6f4f1; --line: #e6e1db; --ink: #1b2436; --soft: #5a6675; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Segoe UI", Arial, sans-serif; line-height: 1.55; }
+  header { background: #fff; color: var(--ink); padding: 24px 28px 22px; border-bottom: 3px solid var(--coral);
+           display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 22px 40px; }
+  header img { height: 32px; width: auto; max-width: 100%; display: block; }
+  header .tag { color: var(--coral); font-size: clamp(16px, 3.6vw, 21px); letter-spacing: .12em; text-transform: uppercase; font-weight: 700; line-height: 1.2; padding: 4px 0; }
+  @media (max-width: 600px) { header { justify-content: center; } header .tag { flex-basis: 100%; text-align: center; } }
+  main { max-width: 780px; margin: 0 auto; padding: 20px 16px 60px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 18px 22px; margin-top: 16px; }
+  h1 { font-size: 22px; color: var(--navy); margin: 10px 0 4px; }
+  h2 { font-size: 16px; color: var(--navy); border-bottom: 2px solid var(--coral); padding-bottom: 6px; margin: 0 0 12px; }
+  .intro { color: var(--soft); font-size: 13.5px; margin: 0 0 8px; }
+  .contract { white-space: pre-wrap; font-family: Georgia, "Times New Roman", serif; font-size: 14px; line-height: 1.62; color: #1c2534; }
+  label { display: block; font-size: 12.5px; font-weight: 700; color: var(--soft); margin: 12px 0 4px; }
+  input[type=text] { width: 100%; padding: 10px 11px; border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: 15px; color: var(--ink); background: #fbfaf8; }
+  .consent { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; color: var(--ink); margin-top: 14px; font-weight: 400; }
+  .consent input { margin-top: 3px; }
+  .hint { display: block; font-weight: 400; font-style: italic; font-size: 12px; color: var(--soft); margin-top: 3px; }
+  button.sign { display: block; width: 100%; margin: 20px 0 0; padding: 14px; background: var(--coral); color: #fff; border: 0; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; }
+  button.sign:disabled { background: #c9b6a5; cursor: wait; }
+  button.print { background: var(--navy); color: #fff; border: 0; padding: 10px 16px; border-radius: 6px; font-size: 13px; cursor: pointer; }
+  .problem { background: #fdecea; border: 1px solid #f5c2bd; color: #a3281c; padding: 10px 12px; border-radius: 6px; font-size: 13px; margin-top: 12px; }
+  .ok { background: #e9f6ec; border: 1px solid #bbe3c2; color: #1d6e33; padding: 12px 14px; border-radius: 8px; font-size: 14px; font-weight: 600; }
+  .hidden { display: none; }
+  .small { font-size: 12px; color: var(--soft); }
+  @media print {
+    header, .no-print { display: none !important; }
+    body { background: #fff; }
+    main { max-width: none; padding: 0; }
+    .card { border: none; padding: 0; margin: 0; }
+    .contract { font-size: 12.5px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <img src="/prb-logo-horizontal.png" alt="PRB Realty Belize">
+  <div class="tag">Exclusive Listing Agreement</div>
+</header>
+<main>
+  <div id="loading" class="card"><p class="intro">Opening the agreement…</p></div>
+
+  <div id="bad-link" class="card hidden">
+    <h2>This agreement could not be opened</h2>
+    <p class="intro">Please ask your PRB Realty Belize agent to send you the link again.</p>
+  </div>
+
+  <div id="not-ready" class="card hidden">
+    <h2>Not ready to sign yet</h2>
+    <p class="intro">This agreement is still being prepared. Please ask your PRB Realty Belize agent for the link once it is ready.</p>
+  </div>
+
+  <div id="doc-view" class="hidden">
+    <h1>Exclusive Listing Agreement</h1>
+    <p class="intro" id="doc-intro">Please read the whole agreement, then sign it electronically below.</p>
+
+    <div class="card" id="contract-card">
+      <pre class="contract" id="contract-text"></pre>
+    </div>
+
+    <div class="card no-print" id="sign-card">
+      <h2>Seller's electronic signature</h2>
+      <p class="intro">By typing your full name below and ticking the box, you sign this Exclusive Listing Agreement electronically as the Seller. Typing your full name here is your signature.</p>
+      <label>Your full name (as the Seller) *
+        <input type="text" id="typedName" autocomplete="name" placeholder="Type your full name">
+      </label>
+      <label class="consent">
+        <input type="checkbox" id="consent">
+        <span id="consent-text">I have read this Exclusive Listing Agreement, I agree to its terms, and I sign it electronically as the Seller.</span>
+      </label>
+      <div id="problem" class="problem hidden"></div>
+      <button type="button" class="sign" id="sign-btn">Sign the agreement</button>
+    </div>
+
+    <div class="card" id="signed-card" style="display:none">
+      <div class="ok" id="signed-message"></div>
+      <p class="small" style="margin-top:10px">PRB Realty Belize keeps the signed copy. Ask your agent for a PDF copy at any time.</p>
+      <div class="no-print" style="margin-top:12px">
+        <button type="button" class="print" onclick="window.print()">Print my copy</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+"use strict";
+const REF = "zpbwxnzryxugtsvggeys";
+const SUPABASE_URL = "https://" + REF + ".supabase.co";
+const ANON_KEY = "sb_publishable_NkrbXqJuUaoJ6-Op3JRhDQ_IPpD19cv";
+const CONSENT_TEXT = "I have read this Exclusive Listing Agreement, I agree to its terms, and I sign it electronically as the Seller.";
+
+function $(id) { return document.getElementById(id); }
+
+const params = new URLSearchParams(location.search);
+const rawId = params.get("ela") || "";
+const agreementId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawId) ? rawId : null;
+
+function show(id) {
+  ["loading", "bad-link", "not-ready", "doc-view"].forEach(function (name) { $(name).classList.add("hidden"); });
+  $(id).classList.remove("hidden");
+}
+
+async function rpc(name, body) {
+  const response = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + name, {
+    method: "POST",
+    headers: { apikey: ANON_KEY, Authorization: "Bearer " + ANON_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const text = await response.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+  if (!response.ok) {
+    throw new Error((data && (data.message || data.error)) || "The server answered " + response.status + ".");
+  }
+  return data;
+}
+
+function formatWhen(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return iso;
+  return d.toLocaleString("en-GB", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+function render(agreement) {
+  if (!agreement) { show("bad-link"); return; }
+  if (agreement.status === "draft") { show("not-ready"); return; }
+  $("contract-text").textContent = agreement.contractText || "";
+  if (agreement.status === "signed") {
+    show("doc-view");
+    $("doc-intro").textContent = "This agreement is signed. Below is your copy.";
+    $("sign-card").style.display = "none";
+    $("signed-card").style.display = "";
+    $("signed-message").textContent =
+      "Signed by " + (agreement.typedName || "the Seller") +
+      (agreement.signedAt ? " on " + formatWhen(agreement.signedAt) : "") + ". Thank you.";
+  } else {
+    show("doc-view");
+    $("sign-card").style.display = "";
+    $("signed-card").style.display = "none";
+  }
+  window.scrollTo(0, 0);
+}
+
+async function load() {
+  if (!agreementId) { show("bad-link"); return; }
+  try {
+    const agreement = await rpc("ela_for_signing", { p_id: agreementId });
+    render(agreement);
+  } catch (err) {
+    show("bad-link");
+  }
+}
+
+function showProblem(text) {
+  const box = $("problem");
+  box.textContent = text;
+  box.classList.remove("hidden");
+  box.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+async function sign() {
+  const name = $("typedName").value.trim();
+  const consent = $("consent").checked;
+  $("problem").classList.add("hidden");
+  if (name.length < 2) { showProblem("Type your full name as your signature."); return; }
+  if (!consent) { showProblem("Please tick the box to sign."); return; }
+  const btn = $("sign-btn");
+  btn.disabled = true;
+  btn.textContent = "Signing…";
+  try {
+    await rpc("ela_sign", {
+      p_id: agreementId,
+      p_typed_name: name,
+      p_signature: name,
+      p_consent: true,
+      p_consent_text: CONSENT_TEXT,
+    });
+    const fresh = await rpc("ela_for_signing", { p_id: agreementId });
+    render(fresh);
+  } catch (err) {
+    showProblem("The agreement could not be signed: " + (err && err.message ? err.message : err));
+    btn.disabled = false;
+    btn.textContent = "Sign the agreement";
+  }
+}
+
+if (agreementId) {
+  $("consent-text").textContent = CONSENT_TEXT;
+  $("sign-btn").addEventListener("click", sign);
+  load();
+} else {
+  show("bad-link");
+}
+</script>
+</body>
+</html>
