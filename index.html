@@ -55,6 +55,14 @@ if (location.hostname.toLowerCase() === "clients.princess-realty-belize.com") {
   button.print { background: var(--navy); color: #fff; border: 0; padding: 10px 16px; border-radius: 6px; font-size: 13px; cursor: pointer; }
   .problem { background: #fdecea; border: 1px solid #f5c2bd; color: #a3281c; padding: 10px 12px; border-radius: 6px; font-size: 13px; margin-top: 12px; }
   .ok { background: #e9f6ec; border: 1px solid #bbe3c2; color: #1d6e33; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 600; }
+  .bad-file { color: #a3281c; font-weight: 700; }
+  .resend { background: #fff; border: 1px solid #f5c2bd; border-radius: 6px; padding: 10px 12px; margin-top: 10px; color: var(--ink); overflow-wrap: anywhere; }
+  .resend button, .resend label { display: inline-block; margin: 8px 8px 0 0; padding: 9px 14px; border-radius: 6px; border: 1px solid var(--coral); background: #fff; color: var(--coral); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+  .resend button { background: var(--coral); color: #fff; }
+  .resend button:disabled { background: #c9b6a5; border-color: #c9b6a5; cursor: wait; }
+  .resend input[type=file] { position: absolute; width: 1px; height: 1px; padding: 0; opacity: 0; }
+  .resend label:focus-within { outline: 2px solid var(--navy); outline-offset: 2px; }
+  @media print { .resend button, .resend label { display: none; } }
   .small { font-size: 12px; color: var(--soft); }
 </style>
 </head>
@@ -237,6 +245,8 @@ if (location.hostname.toLowerCase() === "clients.princess-realty-belize.com") {
     <div class="card">
       <h2>Thank you</h2>
       <p class="ok">Your form has been received by PRB Realty Belize. Your agent will contact you about the next step.</p>
+      <div id="not-arrived" class="problem hidden" role="alert" style="font-size:14px"></div>
+      <p id="all-arrived" class="ok hidden" role="status">All your documents have arrived.</p>
       <p class="intro" id="done-id" style="margin-top:12px"></p>
       <button class="print" onclick="window.print()">Print my copy</button>
     </div>
@@ -261,6 +271,11 @@ const UPLOADS = [
   { input: "docsProperty", label: "Property title, survey & tax documents", section: "selling" },
   { input: "docsFunds", label: "Source of funds documentation", section: "funds" },
 ];
+
+// What the brokerage's storage accepts. Anything else was refused there without
+// the client hearing about it (fixed 25 Dec 2026).
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
+const FILE_TYPES = { pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png" };
 
 function $(id) { return document.getElementById(id); }
 function val(id) { const el = $(id); return el ? el.value : ""; }
@@ -289,8 +304,16 @@ if (!agentUserId) {
   });
   UPLOADS.forEach(function (spot) {
     $(spot.input).addEventListener("change", function () {
-      const names = Array.from(this.files || []).map(function (f) { return f.name; }).join(", ");
-      $(spot.input + "-list").textContent = names ? "Ready to send: " + names : "";
+      const files = Array.from(this.files || []);
+      const names = files.filter(function (f) { return !fileProblem(f); }).map(function (f) { return f.name; }).join(", ");
+      const list = $(spot.input + "-list");
+      list.textContent = names ? "Ready to send: " + names : "";
+      files.filter(fileProblem).forEach(function (f) {
+        const line = document.createElement("div");
+        line.className = "bad-file";
+        line.textContent = f.name + " cannot be sent: " + fileProblem(f);
+        list.appendChild(line);
+      });
     });
   });
   $("declaration-text").textContent = DECLARATION_TEXT;
@@ -378,6 +401,158 @@ async function jsonHeaders() {
   return { apikey: ANON_KEY, Authorization: "Bearer " + ANON_KEY, "Content-Type": "application/json", Prefer: "return=minimal" };
 }
 
+// --- The documents. Each one keeps its own id from the start: the form carries
+// the list of what the client attached, so the agent sees what is missing even
+// when the client closes this page before everything has arrived.
+
+function fileTypeOf(file) {
+  const known = Object.values(FILE_TYPES);
+  if (known.includes(file.type)) return file.type;
+  // Some phones give no type at all: the ending of the name decides.
+  return file.type ? "" : FILE_TYPES[file.name.split(".").pop().toLowerCase()] || "";
+}
+
+/** Why this file cannot be sent, or "" when it can. */
+function fileProblem(file) {
+  if (!fileTypeOf(file)) return "only PDF, JPG or PNG files are accepted.";
+  if (file.size > MAX_FILE_BYTES) return "it is larger than 10 MB.";
+  if (file.size === 0) return "the file is empty.";
+  return "";
+}
+
+function attachedFiles() {
+  const items = [];
+  UPLOADS.forEach(function (spot) {
+    if (spot.section && $(spot.section).classList.contains("hidden")) return;
+    Array.from($(spot.input).files || []).forEach(function (file) {
+      const id = crypto.randomUUID();
+      items.push({ id: id, pathId: id, file: file, label: spot.label, arrived: false });
+    });
+  });
+  return items;
+}
+
+/** One request, tried up to three times. True when the server has it, also when
+ *  an earlier try had arrived and only its answer was lost ("already there"). */
+async function sendWithRetry(url, options) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    if (attempt > 1) await new Promise(function (r) { setTimeout(r, attempt === 2 ? 1000 : 3000); });
+    try {
+      const limit = AbortSignal.timeout ? { signal: AbortSignal.timeout(5 * 60 * 1000) } : {};
+      const answer = await fetch(url, { ...options, ...limit });
+      if (answer.ok || answer.status === 409) return true;
+      const text = await answer.text().catch(function () { return ""; });
+      if (/"statusCode"\s*:\s*"?409|Duplicate/.test(text)) return true;
+      if (answer.status < 500 && answer.status !== 408 && answer.status !== 429) return false;
+    } catch (e) { /* no connection: try again */ }
+  }
+  return false;
+}
+
+/** Sends one document and its line for the agent. Never throws. */
+async function sendDocument(submissionId, item) {
+  const file = item.file;
+  if (fileProblem(file)) return false;
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100);
+  const storagePath = agentUserId + "/" + submissionId + "/" + item.pathId + "-" + safeName;
+  const stored = await sendWithRetry(SUPABASE_URL + "/storage/v1/object/intake-documents/" + storagePath, {
+    method: "POST",
+    headers: { apikey: ANON_KEY, Authorization: "Bearer " + ANON_KEY, "Content-Type": fileTypeOf(file), "x-upsert": "false" },
+    body: file,
+  });
+  if (!stored) return false;
+  const when = new Date().toISOString();
+  const docData = {
+    id: item.id,
+    agentUserId: agentUserId,
+    intakeSubmissionId: submissionId,
+    label: item.label,
+    fileName: file.name,
+    contentType: fileTypeOf(file),
+    sizeBytes: file.size,
+    storagePath: storagePath,
+    viewed: false,
+    createdAt: when,
+    updatedAt: when,
+  };
+  item.arrived = await sendWithRetry(SUPABASE_URL + "/rest/v1/intake_documents", {
+    method: "POST",
+    headers: await jsonHeaders(),
+    body: JSON.stringify([{ id: item.id, user_id: agentUserId, data: docData, updated_at: when, deleted_at: null }]),
+  });
+  return item.arrived;
+}
+
+/** On the thank-you page: every document that did not arrive, with a way to send it. */
+function showNotArrived(submissionId, items) {
+  const box = $("not-arrived");
+  const missing = items.filter(function (i) { return !i.arrived; });
+  box.textContent = "";
+  box.classList.toggle("hidden", missing.length === 0);
+  if (missing.length === 0) return;
+  const intro = document.createElement("div");
+  intro.textContent = (missing.length === 1 ? "One document did not arrive." : missing.length + " documents did not arrive.") +
+    " Your answers are safe: please do not fill in the form again. Send only what is missing here, before you close this page.";
+  box.appendChild(intro);
+  missing.forEach(function (item) {
+    const row = document.createElement("div");
+    row.className = "resend";
+    const name = document.createElement("strong");
+    name.textContent = item.file.name;
+    const about = document.createElement("div");
+    about.className = "small";
+    about.setAttribute("aria-live", "polite");
+    const problem = fileProblem(item.file);
+    about.textContent = item.label + (problem ? ". It cannot be sent: " + problem : "");
+    row.append(name, about);
+
+    const again = document.createElement("button");
+    again.type = "button";
+    again.textContent = "Send again";
+    const other = document.createElement("label");
+    other.textContent = "Choose another file";
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".pdf,image/jpeg,image/png";
+    other.appendChild(input);
+
+    async function resend() {
+      again.disabled = true;
+      input.disabled = true;
+      again.textContent = "Sending…";
+      if (await sendDocument(submissionId, item)) {
+        showNotArrived(submissionId, items);
+        $("all-arrived").classList.toggle("hidden", items.some(function (i) { return !i.arrived; }));
+        return;
+      }
+      again.disabled = false;
+      input.disabled = false;
+      again.textContent = "Send again";
+      about.textContent = item.label + ". It still did not arrive. Check your internet connection and try again, or send this document to your agent.";
+    }
+    again.addEventListener("click", resend);
+    input.addEventListener("change", function () {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const wrong = fileProblem(file);
+      if (wrong) {
+        about.textContent = file.name + " cannot be sent: " + wrong;
+        input.value = "";
+        return;
+      }
+      item.file = file;
+      item.pathId = crypto.randomUUID();
+      name.textContent = file.name;
+      about.textContent = item.label;
+      if (!again.isConnected) row.insertBefore(again, other);
+      resend();
+    });
+    if (!problem) row.appendChild(again);
+    row.appendChild(other);
+    box.appendChild(row);
+  });
+}
+
 async function onSubmit(event) {
   event.preventDefault();
   const btn = $("submit-btn");
@@ -443,11 +618,13 @@ async function onSubmit(event) {
     // createdAt + updatedAt exactly as the agent apps' own form writes them:
     // the apps sort and sync by these two dates, and a KYC without them broke
     // the agent's Client Intake page and blocked her sync (fixed 10 Dec 2026).
+    const items = attachedFiles();
     const submission = {
       id: id,
       agentUserId: agentUserId,
       status: "pending",
       ...data,
+      attachedFiles: items.map(function (i) { return { id: i.id, label: i.label, fileName: i.file.name }; }),
       createdAt: now,
       updatedAt: now,
     };
@@ -470,55 +647,20 @@ async function onSubmit(event) {
       throw new Error("The form could not be sent (server answer " + insertResponse.status + "). " + err.slice(0, 200));
     }
 
-    const uploads = [];
-    UPLOADS.forEach(function (spot) {
-      if (spot.section && $(spot.section).classList.contains("hidden")) return;
-      Array.from($(spot.input).files || []).forEach(function (file) { uploads.push({ file: file, label: spot.label }); });
-    });
-    for (const item of uploads) {
-      const file = item.file;
-      if (file.size > 10 * 1024 * 1024) continue;
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100);
-      const docId = crypto.randomUUID();
-      const storagePath = agentUserId + "/" + id + "/" + docId + "-" + safeName;
-      const up = await fetch(SUPABASE_URL + "/storage/v1/object/intake-documents/" + storagePath, {
-        method: "POST",
-        headers: {
-          apikey: ANON_KEY,
-          Authorization: "Bearer " + ANON_KEY,
-          "Content-Type": file.type || "application/octet-stream",
-          "x-upsert": "false",
-        },
-        body: file,
-      });
-      if (!up.ok) continue;
-      const docData = {
-        id: docId,
-        agentUserId: agentUserId,
-        intakeSubmissionId: id,
-        label: item.label,
-        fileName: file.name,
-        contentType: file.type,
-        sizeBytes: file.size,
-        storagePath: storagePath,
-        viewed: false,
-        createdAt: now,
-        updatedAt: now,
-      };
-      await fetch(SUPABASE_URL + "/rest/v1/intake_documents", {
-        method: "POST",
-        headers: headers,
-        body: JSON.stringify([{ id: docId, user_id: agentUserId, data: docData, updated_at: now, deleted_at: null }]),
-      }).catch(function () { /* the file is there; the label row can be re-synced by the agent */ });
-    }
+    // The doorbell rings as soon as the answers are saved, so the agent hears
+    // about the form even when this page is closed while documents are on their way.
+    fetch(SUPABASE_URL + "/functions/v1/send-intake-notification", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: ANON_KEY, Authorization: "Bearer " + ANON_KEY },
+      body: JSON.stringify({ submissionId: id }),
+      keepalive: true,
+    }).catch(function () { /* the doorbell must never turn the form into an error */ });
 
-    try {
-      await fetch(SUPABASE_URL + "/functions/v1/send-intake-notification", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", apikey: ANON_KEY, Authorization: "Bearer " + ANON_KEY },
-        body: JSON.stringify({ submissionId: id }),
-      });
-    } catch (e) { /* the doorbell must never turn the form into an error */ }
+    for (let n = 0; n < items.length; n++) {
+      btn.textContent = "Sending document " + (n + 1) + " of " + items.length + "…";
+      await sendDocument(id, items[n]);
+    }
+    showNotArrived(id, items);
 
     $("done-id").textContent = "Your reference: " + id + " — please keep it for your records.";
     $("form").classList.add("hidden");
