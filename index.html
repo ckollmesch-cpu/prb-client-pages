@@ -343,6 +343,14 @@ function isDeclarationDate(value) {
   return d.getUTCFullYear() === year && d.getUTCMonth() === month - 1 && d.getUTCDate() === day;
 }
 
+// The day in Belize (yyyy-mm-dd), whatever the phone's own time zone is.
+function belizeToday() {
+  const part = {};
+  new Intl.DateTimeFormat("en-US", { timeZone: "America/Belize", year: "numeric", month: "2-digit", day: "2-digit" })
+    .formatToParts(new Date()).forEach(function (p) { part[p.type] = p.value; });
+  return part.year + "-" + part.month + "-" + part.day;
+}
+
 function missingFields() {
   const roles = selectedRoles();
   const selling = roles.includes("seller") || roles.includes("landlord");
@@ -579,7 +587,7 @@ async function onSubmit(event) {
 
     const data = {
       roles: roles,
-      dateFormCompleted: now.slice(0, 10),
+      dateFormCompleted: belizeToday(),
       fullName: val("fullName").trim(),
       dateOfBirth: val("dateOfBirth") || undefined,
       nationality: val("nationality").trim() || undefined,
