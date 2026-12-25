@@ -1,5 +1,15 @@
 {
   "rewrites": [
-    { "source": "/kyc/:id", "destination": "/index.html" }
+    { "source": "/kyc/:id", "destination": "/index.html" },
+    { "source": "/s/:code", "destination": "/statement.html" }
+  ],
+  "headers": [
+    {
+      "source": "/s/:code",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "Referrer-Policy", "value": "no-referrer" }
+      ]
+    }
   ]
 }

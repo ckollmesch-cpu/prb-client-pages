@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Check a commission statement — PRB Realty Belize</title>
+<style>
+  :root { --navy: #0e1a3a; --coral: #c85a1f; --paper: #f6f4f1; --line: #e6e1db; --ink: #1b2436; --soft: #5a6675; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Segoe UI", Arial, sans-serif; line-height: 1.55; }
+  header { background: #fff; padding: 24px 28px 22px; border-bottom: 3px solid var(--coral);
+           display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 22px 40px; }
+  header img { height: 32px; width: auto; max-width: 100%; display: block; }
+  header .tag { color: var(--coral); font-size: clamp(16px, 3.6vw, 21px); letter-spacing: .12em; text-transform: uppercase; font-weight: 700; line-height: 1.2; }
+  @media (max-width: 600px) { header { justify-content: center; } header .tag { flex-basis: 100%; text-align: center; } }
+  main { max-width: 860px; margin: 0 auto; padding: 20px 16px 60px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 18px 22px; margin-top: 16px; }
+  h1 { font-size: 20px; margin: 0 0 6px; color: var(--navy); }
+  p { margin: 0 0 8px; }
+  .ok { border: 2px solid #2f8a4a; background: #eff8f1; }
+  .ok h1 { color: #1d6e33; }
+  .stop { border: 3px solid #b3261e; background: #fdecea; }
+  .stop h1 { color: #a3281c; font-size: 22px; }
+  .hidden { display: none; }
+  .soft { color: var(--soft); font-size: 13.5px; }
+  .open { display: inline-block; margin: 6px 0 4px; padding: 12px 18px; background: var(--navy); color: #fff; border-radius: 8px; font-weight: 700; text-decoration: none; }
+  iframe { width: 100%; height: 900px; border: 1px solid var(--line); border-radius: 8px; margin-top: 12px; background: #fff; }
+  @media (max-width: 700px) { iframe { display: none; } .open { display: block; text-align: center; } }
+</style>
+</head>
+<body>
+<header>
+  <img src="/prb-logo-horizontal.png" alt="PRB Realty Belize">
+  <div class="tag">Commission statement</div>
+</header>
+<main>
+  <div id="loading" class="card"><p class="soft">Looking for the original statement…</p></div>
+
+  <div id="valid" class="card ok hidden">
+    <h1>This statement is valid</h1>
+    <p>Sent on <strong id="valid-date"></strong>. No corrected statement has replaced it.</p>
+  </div>
+
+  <div id="replaced" class="card stop hidden">
+    <h1>Replaced by a corrected statement of <span id="replaced-date"></span></h1>
+    <p><strong>Please do not make a payment based on this statement.</strong> It was sent on <span id="old-date"></span> and is no longer valid.</p>
+    <p>If you do not have the corrected statement yet, please ask PRB Realty Belize for it: <a href="mailto:admin@prb-realty-belize.com">admin@prb-realty-belize.com</a></p>
+  </div>
+
+  <div id="unknown" class="card stop hidden">
+    <h1>There is no statement at this link</h1>
+    <p><strong>Please do not make a payment</strong> before you have checked the statement with PRB Realty Belize: <a href="mailto:admin@prb-realty-belize.com">admin@prb-realty-belize.com</a></p>
+    <p class="soft">If you typed the link, please compare it once more with the one on the statement.</p>
+  </div>
+
+  <div id="trouble" class="card hidden">
+    <h1>The original could not be opened just now</h1>
+    <p>Please check your internet connection and try again in a few minutes.</p>
+    <p><a class="open" href="">Try again</a></p>
+  </div>
+
+  <div id="original" class="card hidden">
+    <h1>The original</h1>
+    <p>Compare it with the statement you received: the name, the amount and the bank details must be exactly the same. If anything is different, please do not pay and contact PRB Realty Belize.</p>
+    <a id="open" class="open" target="_blank" rel="noopener">Open the original statement</a>
+    <iframe id="frame" title="The original statement"></iframe>
+  </div>
+</main>
+
+<script>
+"use strict";
+const CHECK_URL = "https://zpbwxnzryxugtsvggeys.supabase.co/functions/v1/check-statement";
+const ANON_KEY = "sb_publishable_NkrbXqJuUaoJ6-Op3JRhDQ_IPpD19cv";
+const $ = function (id) { return document.getElementById(id); };
+const show = function (id) { $("loading").classList.add("hidden"); $(id).classList.remove("hidden"); };
+const day = function (iso) {
+  return new Date(iso).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Belize" });
+};
+const ask = function (body) {
+  return fetch(CHECK_URL, { method: "POST", headers: { apikey: ANON_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+};
+
+(async function () {
+  const code = (location.pathname.match(/^\/s\/([0-9a-f]{32})\/?$/i) || [])[1];
+  if (!code) return show("unknown");
+  try {
+    const answer = await ask({ code: code.toLowerCase() });
+    if (answer.status === 404) return show("unknown");
+    if (!answer.ok) return show("trouble");
+    const s = await answer.json();
+    const file = await ask({ code: code.toLowerCase(), file: true });
+    if (!file.ok) return show("trouble");
+    const url = URL.createObjectURL(new Blob([await file.arrayBuffer()], { type: "application/pdf" }));
+    if (s.replacedAt) {
+      $("replaced-date").textContent = day(s.replacedAt);
+      $("old-date").textContent = day(s.sentAt);
+      show("replaced");
+    } else {
+      $("valid-date").textContent = day(s.sentAt);
+      show("valid");
+    }
+    $("open").href = url;
+    $("frame").src = url;
+    $("original").classList.remove("hidden");
+  } catch (e) {
+    show("trouble");
+  }
+})();
+</script>
+</body>
+</html>
