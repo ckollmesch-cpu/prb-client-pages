@@ -46,6 +46,7 @@ if (location.hostname.toLowerCase() === "clients.princess-realty-belize.com") {
   .checklist { list-style: none; padding: 0; margin: 8px 0; font-size: 13px; }
   .checklist li { margin: 6px 0; padding-left: 22px; text-indent: -22px; }
   .checklist li::before { content: "\2610"; display: inline-block; width: 22px; text-indent: 0; color: var(--soft); }
+  .checklist li.have::before { content: "\2611"; color: var(--ink); }
   .plain { margin: 8px 0; padding-left: 22px; font-size: 13px; }
   .plain li { margin: 4px 0; }
   .question { font-size: 13.5px; font-weight: 700; color: var(--ink); margin: 14px 0 4px; }
@@ -119,15 +120,17 @@ if (location.hostname.toLowerCase() === "clients.princess-realty-belize.com") {
         </div>
         <div><label>ID Number * <span class="hint">As printed on the document you attach below</span><input type="text" id="idNumber"></label></div>
       </div>
+      <p class="small have-note hidden" style="margin:10px 0 0">Ticked documents are already received. No need to send them again.</p>
       <ul class="checklist">
-        <li>A clear scanned copy of a valid passport or Belize Social Security card showing both your photograph and signature.</li>
-        <li>A clear scanned copy of a recent utility bill or bank statement — dated within the last three months, in your name — showing the primary residence address stated above.</li>
+        <li data-doc="passport">A clear scanned copy of a valid passport or Belize Social Security card showing both your photograph and signature.</li>
+        <li data-doc="address">A clear scanned copy of a recent utility bill or bank statement — dated within the last three months, in your name — showing the primary residence address stated above.</li>
       </ul>
       <p class="small" style="margin:10px 0 0">Where the seller, purchaser, tenant, or landlord is a company, corporation, or trust, also provide:</p>
       <ul class="checklist">
-        <li>A Certificate of Good Standing for the current calendar year.</li>
-        <li>A Detailed Extract of Company for the current calendar year.</li>
-        <li>A clear scanned copy of the valid passport or Belize Social Security card of ALL Directors and Shareholders, showing both their photograph and signature.</li>
+        <li data-doc="goodStanding">A Certificate of Good Standing for the current calendar year.</li>
+        <li data-doc="extract">A Detailed Extract of Company for the current calendar year.</li>
+        <li data-doc="allPassports">A clear scanned copy of the valid passport or Belize Social Security card of ALL Directors and Shareholders, showing both their photograph and signature.</li>
+        <li data-doc="trust">A clear scanned copy of the Trust.</li>
       </ul>
       <label>Attach files <span class="hint">PDF, JPG or PNG — up to 10 MB each</span><input type="file" id="docsId" multiple accept=".pdf,image/jpeg,image/png"></label>
       <div id="docsId-list" class="small"></div>
@@ -156,10 +159,11 @@ if (location.hostname.toLowerCase() === "clients.princess-realty-belize.com") {
       <label>Describe how you acquired the property or properties being sold * <textarea id="sellerHowAcquired" rows="2"></textarea></label>
       <label>Location of the Original Title (hard copy) * <span class="hint">State whether it is held by the owner (and where), lost, not held, or charged to a bank (which bank).</span><input type="text" id="sellerTitleLocation"></label>
       <p class="small" style="margin:14px 0 0">For each property being sold or leased, please provide:</p>
+      <p class="small have-note hidden" style="margin:10px 0 0">Ticked documents are already received. No need to send them again.</p>
       <ul class="checklist">
-        <li>A clear scanned copy of the original title document for each individual parcel of land for the property being sold (Land Certificate, Deed of Conveyance, Transfer Certificate of Title, Fiat Grant, etc.).</li>
-        <li>A clear scanned copy of the official plan or authenticated survey for each parcel.</li>
-        <li>Proof that all property taxes have been paid for each individual parcel of land for the property being sold (the latest property tax receipt or payment record).</li>
+        <li data-doc="title">A clear scanned copy of the original title document for each individual parcel of land for the property being sold (Land Certificate, Deed of Conveyance, Transfer Certificate of Title, Fiat Grant, etc.).</li>
+        <li data-doc="survey">A clear scanned copy of the official plan or authenticated survey for each parcel.</li>
+        <li data-doc="tax">Proof that all property taxes have been paid for each individual parcel of land for the property being sold (the latest property tax receipt or payment record).</li>
       </ul>
       <label>Attach files <span class="hint">PDF, JPG or PNG — up to 10 MB each</span><input type="file" id="docsProperty" multiple accept=".pdf,image/jpeg,image/png"></label>
       <div id="docsProperty-list" class="small"></div>
@@ -315,6 +319,13 @@ if (!agentUserId) {
         list.appendChild(line);
       });
     });
+  });
+  // The documents that are there already (?have=passport-trust) are ticked, as on the printed form.
+  const received = (new URLSearchParams(location.search).get("have") || "").split("-");
+  document.querySelectorAll(".checklist li[data-doc]").forEach(function (li) {
+    if (!received.includes(li.dataset.doc)) return;
+    li.classList.add("have");
+    li.closest(".card").querySelector(".have-note").classList.remove("hidden");
   });
   $("declaration-text").textContent = DECLARATION_TEXT;
   $("form").addEventListener("submit", onSubmit);
