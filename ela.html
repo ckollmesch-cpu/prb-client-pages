@@ -67,7 +67,7 @@
     </div>
 
     <div class="card no-print" id="sign-card">
-      <h2>Seller's electronic signature</h2>
+      <h2 id="sign-title">Seller's electronic signature</h2>
       <p class="intro">By typing your full name below and ticking the box, you sign this Exclusive Listing Agreement electronically as the Seller. Typing your full name here is your signature.</p>
       <label>Your full name (as the Seller) *
         <input type="text" id="typedName" autocomplete="name" placeholder="Type your full name">
@@ -80,8 +80,14 @@
       <button type="button" class="sign" id="sign-btn">Sign the agreement</button>
     </div>
 
+    <div class="card no-print" id="own-link-card" style="display:none">
+      <h2>Please open your own link</h2>
+      <p class="intro">Several people sign this agreement, each with their own link. Please open the link that was sent to you, or ask your PRB Realty Belize agent to send it again.</p>
+    </div>
+
     <div class="card" id="signed-card" style="display:none">
       <div class="ok" id="signed-message"></div>
+      <p class="small hidden" id="still-open" style="margin-top:10px"></p>
       <p class="small" style="margin-top:10px">PRB Realty Belize keeps the signed copy. Ask your agent for a PDF copy at any time.</p>
       <div class="no-print" style="margin-top:12px">
         <button type="button" class="print" onclick="window.print()">Print my copy</button>
@@ -101,7 +107,12 @@ function $(id) { return document.getElementById(id); }
 
 const params = new URLSearchParams(location.search);
 const rawId = params.get("ela") || "";
-const agreementId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawId) ? rawId : null;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const agreementId = UUID.test(rawId) ? rawId : null;
+// When several people sign, each one has an own link.
+const rawSigner = params.get("signer") || "";
+const signerId = UUID.test(rawSigner) ? rawSigner : null;
+const WHO = signerId ? { p_id: agreementId, p_signer: signerId } : { p_id: agreementId };
 
 function show(id) {
   ["loading", "bad-link", "not-ready", "doc-view"].forEach(function (name) { $(name).classList.add("hidden"); });
@@ -130,11 +141,36 @@ function formatWhen(iso) {
   return d.toLocaleString("en-GB", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
+function nameList(names) {
+  return names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+}
+
 function render(agreement) {
   if (!agreement) { show("bad-link"); return; }
   if (agreement.status === "draft") { show("not-ready"); return; }
   $("contract-text").textContent = agreement.contractText || "";
-  if (agreement.status === "signed") {
+  const you = agreement.you || null;
+  const people = agreement.people || [];
+  const open = people.filter(function (p) { return !p.signed; }).map(function (p) { return p.name; });
+  $("own-link-card").style.display = "none";
+  $("still-open").classList.add("hidden");
+  if (agreement.status !== "signed" && agreement.status !== "complete" && you && you.signedAt) {
+    show("doc-view");
+    $("doc-intro").textContent = "You have signed this agreement.";
+    $("sign-card").style.display = "none";
+    $("signed-card").style.display = "";
+    $("signed-message").textContent = "Signed by " + (you.typedName || you.name) + " on " + formatWhen(you.signedAt) + ". Thank you.";
+    if (open.length > 0) {
+      $("still-open").textContent = "Still to sign: " + nameList(open) + ".";
+      $("still-open").classList.remove("hidden");
+    }
+  } else if (agreement.status !== "signed" && agreement.status !== "complete" && people.length > 0 && !you) {
+    show("doc-view");
+    $("doc-intro").textContent = "";
+    $("sign-card").style.display = "none";
+    $("signed-card").style.display = "none";
+    $("own-link-card").style.display = "";
+  } else if (agreement.status === "signed" || agreement.status === "complete") {
     show("doc-view");
     $("doc-intro").textContent = "This agreement is signed. Below is your copy.";
     $("sign-card").style.display = "none";
@@ -146,6 +182,10 @@ function render(agreement) {
     show("doc-view");
     $("sign-card").style.display = "";
     $("signed-card").style.display = "none";
+    if (you) {
+      $("sign-title").textContent = "Electronic signature of " + you.name +
+        (you.seller ? (you.role ? ", " + you.role : "") + ", for " + you.seller : "");
+    }
   }
   window.scrollTo(0, 0);
 }
@@ -153,7 +193,7 @@ function render(agreement) {
 async function load() {
   if (!agreementId) { show("bad-link"); return; }
   try {
-    const agreement = await rpc("ela_for_signing", { p_id: agreementId });
+    const agreement = await rpc("ela_for_signing", WHO);
     render(agreement);
   } catch (err) {
     show("bad-link");
@@ -177,14 +217,13 @@ async function sign() {
   btn.disabled = true;
   btn.textContent = "Signing…";
   try {
-    await rpc("ela_sign", {
-      p_id: agreementId,
+    await rpc("ela_sign", Object.assign({
       p_typed_name: name,
       p_signature: name,
       p_consent: true,
       p_consent_text: CONSENT_TEXT,
-    });
-    const fresh = await rpc("ela_for_signing", { p_id: agreementId });
+    }, WHO));
+    const fresh = await rpc("ela_for_signing", WHO);
     render(fresh);
   } catch (err) {
     showProblem("The agreement could not be signed: " + (err && err.message ? err.message : err));
