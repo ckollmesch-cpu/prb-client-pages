@@ -107,7 +107,7 @@ if (location.hostname.toLowerCase() === "clients.princess-realty-belize.com") {
       <label>Current Primary Residence — Address * <input type="text" id="address" autocomplete="street-address"></label>
       <div class="row">
         <div><label>Phone Number (Home / Cell) * <input type="tel" id="phone" autocomplete="tel"></label></div>
-        <div><label>Email Address * <input type="email" id="email" autocomplete="email"></label></div>
+        <div><label>Email Address <input type="email" id="email" autocomplete="email"></label></div>
       </div>
       <label>Occupation * <span class="hint">If retired, list your occupation prior to retirement</span><input type="text" id="occupation"></label>
       <label>Employer / Company Name * <span class="hint">If retired, list your employer prior to retirement</span><input type="text" id="employer"></label>
@@ -375,7 +375,6 @@ function missingFields() {
   need(val("nationality"), "your nationality");
   need(val("address"), "your primary residence address");
   need(val("phone"), "your phone number");
-  need(val("email"), "your email address");
   need(val("occupation"), "your occupation");
   need(val("employer"), "your employer / company name");
   need(val("idType"), "your ID type (passport or Belize Social Security card)");
